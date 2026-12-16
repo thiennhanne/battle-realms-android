@@ -2478,7 +2478,12 @@ void World::think(Entity& u) {
             if (b->progress>=1) {
                 b->progress=1; b->complete=true; b->buildingStage=b->hp<=b->maxHp*.5f ? BuildingStage::Damaged : BuildingStage::Idle;
                 events.push_back({Event::Built,b->owner,b->id,b->pos,b->type});
-            }
+            // Cộng 10 ngọc mỗi khi xây xong nhà dân (Peasant Hut)
+                if (bk.hut && b->owner >= 0 && size_t(b->owner) < players_.size()) {
+                    int maxPts = cat_.rules->world.integer("MaximumYinYangPoints");
+                    players_[b->owner].points = std::min(maxPts, players_[b->owner].points + 10);
+}
+        }
         } else {
             b->hp=std::min(b->maxHp,b->hp+b->maxHp*float(cat_.rules->world.number("BuildingRepairMult"))*Dt/bk.buildTime);
         }
